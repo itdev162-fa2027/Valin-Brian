@@ -1,6 +1,10 @@
 using Persistence;
+using Stripe;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Configure Stripe API key 
+StripeConfiguration.ApiKey = builder.Configuration[ "Stripe:SecretKey" ];
 
 // Add CORS services
 builder.Services.AddCors(options =>
@@ -14,7 +18,11 @@ builder.Services.AddCors(options =>
         });
 });
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options => 
+    {
+        options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
+    });
 builder.Services.AddDbContext<DataContext>();
 
 // Add services to the container.
